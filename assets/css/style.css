@@ -1,0 +1,922 @@
+/* ═══════════════════════════════════════════════════════════
+   NANOROUTES — single-page
+   Palette: black on white. No third colour.
+   Every "grey" here is black at reduced opacity, never a hue.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── tokens ────────────────────────────────────────────── */
+:root{
+  --ink:#000;
+  --paper:#fff;
+  /* The single exception to black-on-white: the brief specifies a red
+     navigation. Used ONLY inside the menu overlay. */
+  --red:#F5290D;
+
+  --ink-70:rgba(0,0,0,.70);
+  --ink-55:rgba(0,0,0,.55);
+  --ink-40:rgba(0,0,0,.40);
+  --ink-18:rgba(0,0,0,.18);
+  --ink-10:rgba(0,0,0,.10);
+  --ink-06:rgba(0,0,0,.06);
+
+  --hair:1px;
+  --stroke:1.25;
+
+  --gut:clamp(20px,4.4vw,72px);
+  --maxw:1360px;
+  /* Section rhythm. Deliberately large: with type this bold, a tight gap
+     lets two sections share a viewport and they read as one crowded block. */
+  --sec-y:clamp(112px,19vh,250px);
+
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+
+  /* fluid type */
+  --t-hero:clamp(3.2rem,10.5vw,10.5rem);
+  --t-h1:clamp(2.6rem,7.4vw,7rem);
+  --t-h2:clamp(2rem,4.6vw,4.2rem);
+  --t-h3:clamp(1.15rem,1.9vw,1.6rem);
+  --t-lead:clamp(1.05rem,1.45vw,1.35rem);
+  --t-body:clamp(.98rem,1.1vw,1.075rem);
+  --t-eyebrow:clamp(.68rem,.82vw,.78rem);
+}
+
+/* ── reset ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+/* native smooth scrolling is the fallback; Lenis takes over when present
+   and must not fight it (see .lenis-smooth below) */
+html:focus-within{scroll-behavior:smooth}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+img,svg{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+
+body{
+  font-family:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  font-size:var(--t-body);
+  line-height:1.62;
+  color:var(--ink);
+  background:var(--paper);
+  -webkit-font-smoothing:antialiased;
+  /* clip, not hidden: the mobile section-entry animations translate wrappers
+     sideways, and `hidden` on the root would both report page overflow (a
+     pannable page on a phone) and turn body into a scroll container, which
+     breaks position:sticky and Lenis. `clip` contains it without either. */
+  overflow-x:hidden;
+  overflow-x:clip;
+  font-variant-ligatures:common-ligatures;
+  position:relative; /* containing block for .thread */
+}
+main{overflow-x:clip}
+body.is-locked{overflow:hidden}
+
+::selection{background:var(--ink);color:var(--paper)}
+
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+.skip{
+  position:fixed;top:12px;left:12px;z-index:999;
+  background:var(--ink);color:var(--paper);
+  padding:10px 16px;font-weight:700;font-size:.85rem;
+  transform:translateY(-200%);
+}
+.skip:focus{transform:none}
+
+/* ── the routing ───────────────────────────────────────── */
+/* Sits behind everything. Sections come later in the DOM and are
+   positioned, so they paint on top without needing a z-index war.
+   The svg is sized to the document in px by JS — deliberately NOT
+   stretched, and deliberately without non-scaling-stroke, so that
+   stroke-dasharray and getTotalLength() share one unit system. */
+.thread{
+  position:absolute;inset:0;z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  color:var(--ink);
+}
+.thread svg{display:block}
+
+/* ── layout primitives ─────────────────────────────────── */
+.wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gut)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(28px,4vw,72px);align-items:center}
+.col-5{grid-column:span 5}
+.col-6{grid-column:span 6}
+.col-7{grid-column:span 7}
+
+.sec{padding-block:var(--sec-y);position:relative}
+
+/* Short sections (Recognition, Collaboration) would otherwise end halfway up
+   the screen with the next heading already visible below them. This floors
+   them at most of a viewport and centres their content in it. */
+.sec--tall{
+  min-height:min(92svh,900px);
+  display:flex;flex-direction:column;justify-content:center;
+}
+
+/* ── type ──────────────────────────────────────────────── */
+.eyebrow{
+  font-size:var(--t-eyebrow);
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--ink-55);
+  display:flex;align-items:center;gap:.75em;
+  margin-bottom:clamp(20px,2.6vw,34px);
+}
+
+.h2{
+  font-size:var(--t-h2);
+  font-weight:800;
+  line-height:.98;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.h1-alt{
+  font-size:var(--t-h1);
+  font-weight:900;
+  line-height:.9;
+  letter-spacing:-.045em;
+}
+.lead{
+  font-size:var(--t-lead);
+  line-height:1.55;
+  color:var(--ink-70);
+  max-width:52ch;
+  margin-top:clamp(20px,2.4vw,30px);
+}
+.lead--wide{max-width:62ch}
+.lead strong{color:var(--ink);font-weight:700}
+.note{font-size:.92rem;color:var(--ink-55);max-width:44ch}
+
+/* ── illustrations: the one shared line language ───────── */
+.ill svg{width:100%;height:auto;overflow:visible}
+.ill path,.ill circle,.ill rect,.ill line,.ill polyline{
+  fill:none;
+  stroke:var(--ink);
+  stroke-width:var(--stroke);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.ill .ghost{stroke:var(--ink-40)}
+
+/* ── buttons ───────────────────────────────────────────── */
+/* Fill wipes up from the bottom on a pseudo-element driven by transform,
+   not background-size — transform composites, background-size repaints. */
+.btn{
+  display:inline-flex;align-items:center;gap:.7em;
+  padding:clamp(14px,1.4vw,18px) clamp(24px,2.4vw,34px);
+  font-weight:700;font-size:.95rem;letter-spacing:.01em;
+  border:var(--hair) solid var(--ink);
+  background-color:var(--ink);color:var(--paper);
+  position:relative;overflow:hidden;isolation:isolate;
+  transition:color .35s var(--ease),transform .3s var(--ease);
+}
+.btn > span{position:relative;z-index:1}
+.btn::after{
+  content:"";position:absolute;inset:0;z-index:0;
+  background:var(--paper);
+  transform:translateY(100%);
+  transition:transform .55s var(--ease);
+}
+.btn:hover,.btn:focus-visible{color:var(--ink)}
+.btn:hover::after,.btn:focus-visible::after{transform:translateY(0)}
+/* tactile press — §3 Rule 5 */
+.btn:active{transform:scale(.98)}
+.btn--ghost{background-color:transparent;color:var(--ink)}
+.btn--ghost::after{background:var(--ink)}
+.btn--ghost:hover,.btn--ghost:focus-visible{color:var(--paper)}
+
+/* ═══════════════ NAV ═══════════════ */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:80;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:24px;
+  padding:clamp(16px,2vw,26px) var(--gut);
+  mix-blend-mode:difference;
+  transition:transform .5s var(--ease);
+}
+.nav.is-hidden{transform:translateY(-105%)}
+/* difference blend on white → renders black; on black overlay → white */
+.nav a,.nav button{color:#fff}
+.nav__mark{
+  display:flex;align-items:center;
+  min-height:44px;min-width:44px;
+}
+.nav__glyph{width:26px;height:26px;flex:none}
+.nav__glyph path,.nav__glyph circle{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+.nav__toggle{
+  display:flex;align-items:center;justify-content:flex-end;
+  min-height:44px;min-width:44px; /* tap target, icon only */
+}
+.nav__toggle-bars{display:inline-flex;flex-direction:column;gap:6px;width:26px}
+.nav__toggle-bars i{display:block;height:1.5px;background:#fff;transition:transform .4s var(--ease)}
+.nav__toggle[aria-expanded="true"] .nav__toggle-bars i:first-child{transform:translateY(3.75px) rotate(45deg)}
+.nav__toggle[aria-expanded="true"] .nav__toggle-bars i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+
+/* ═══════════════ MENU OVERLAY ═══════════════ */
+/* Enters from the right behind a curved leading edge (see .menu__curve).
+   The transform here is the no-GSAP fallback; when GSAP is present it
+   drives the panel and the transition is switched off, so the two never
+   animate the same property at once. */
+/* dims the page behind the half-width panel; clicking it closes */
+.menu-scrim{
+  position:fixed;inset:0;z-index:69;
+  background:rgba(0,0,0,.45);
+  opacity:0;
+}
+.menu-scrim[hidden]{display:none}
+.menu-scrim.is-on{opacity:1}
+.has-gsap .menu-scrim{transition:none}
+.menu-scrim{transition:opacity .5s var(--ease)}
+
+.menu{
+  position:fixed;inset:0 0 0 auto;z-index:70;
+  width:min(58vw,920px);
+  background:var(--red);
+  color:#000;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(84px,13vh,150px) clamp(32px,3.4vw,64px) clamp(28px,3vw,52px);
+  /* the drawings are clipped by .menu__art, not here */
+  transform:translateX(100%);
+  transition:transform .75s var(--ease-io);
+}
+.menu[hidden]{display:none}
+.menu.is-open{transform:translateX(0)}
+.has-gsap .menu{transition:none}
+
+/* the clip lives in index.html; only applied when GSAP can animate it,
+   since CSS cannot transition clip-path:url() */
+.menu-defs{position:absolute;width:0;height:0;overflow:hidden}
+.has-gsap .menu{
+  -webkit-clip-path:url(#menuClip);
+  clip-path:url(#menuClip);
+}
+
+/* ── the three fields, drawn in black line on the red ── */
+.menu__art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.menu__fig{position:absolute}
+.menu__fig path,.menu__fig circle,.menu__fig rect{
+  fill:none;stroke:#000;stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+/* Two classes, so these beat `.ill svg{width:100%}` — otherwise each
+   drawing inherits the full width of .menu__art and swamps the type. */
+.menu__art .menu__fig{height:auto}
+.menu__art .menu__fig--neuro{right:1%;top:6%;width:48%}
+.menu__art .menu__fig--semi{right:3%;top:45%;width:34%}
+.menu__art .menu__fig--ai{right:32%;bottom:4%;width:26%}
+
+.menu__close{
+  position:absolute;top:clamp(18px,3vh,34px);right:var(--gut);
+  width:48px;height:48px;
+  display:flex;align-items:center;justify-content:center;
+  color:#000;z-index:2;
+}
+.menu__close svg{width:24px;height:24px}
+.menu__close path{fill:none;stroke:#000;stroke-width:1.8;stroke-linecap:round}
+.menu__close:hover{transform:rotate(90deg)}
+.menu__close{transition:transform .45s var(--ease)}
+
+/* ── items: black blocks hugging their own text, as in the reference ── */
+.menu__list{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:flex-start;
+  gap:clamp(6px,1vw,12px);
+  max-width:var(--maxw);margin-inline:auto;width:100%;
+}
+.menu__list a{
+  display:block;width:fit-content;max-width:100%;
+  background:#000;color:var(--red);
+  padding:.1em .42em .18em;
+  font-size:clamp(1.15rem,2.1vw,2rem);
+  font-weight:800;letter-spacing:-.02em;line-height:1.16;
+  box-shadow:inset 0 0 0 2px #000;
+  transition:transform .4s var(--ease),background-color .3s var(--ease),color .3s var(--ease);
+}
+/* the block empties out and steps forward */
+.menu__list a:hover,.menu__list a:focus-visible{
+  background:var(--red);color:#000;
+  transform:translateX(clamp(10px,1.2vw,20px));
+}
+.menu__list a:focus-visible{outline:2px solid #000;outline-offset:4px}
+
+.menu__foot{
+  position:relative;z-index:1;
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  max-width:var(--maxw);margin:clamp(36px,6vh,64px) auto 0;width:100%;
+  padding-top:20px;border-top:1px solid rgba(0,0,0,.3);
+  font-size:.86rem;font-weight:600;color:#000;
+}
+
+/* The blend-mode nav renders cyan over red, so it is hidden while the menu
+   is open — the panel carries its own close button. The blend reset is a
+   second line of defence in case the class ever lags a frame behind. */
+.menu-open .nav{opacity:0;pointer-events:none;mix-blend-mode:normal}
+.menu-open .nav a,.menu-open .nav button{color:#000}
+
+/* ═══════════════ 01 HERO ═══════════════ */
+/* headline-only hero: centred, so the statement holds the whole viewport */
+.hero{
+  position:relative;min-height:100svh;
+  display:flex;align-items:center;
+  padding:clamp(96px,14vh,150px) var(--gut) clamp(96px,14vh,150px);
+  overflow:hidden;
+}
+.hero__art{
+  position:absolute;inset:-6% -4%;
+  z-index:0;pointer-events:none;
+}
+.hero__art svg{width:100%;height:100%}
+.hero__body{position:relative;z-index:1;width:100%;max-width:var(--maxw);margin-inline:auto}
+
+.hero__h1{
+  font-size:var(--t-hero);
+  font-weight:900;
+  line-height:.86;
+  letter-spacing:-.05em;
+}
+/* overflow:hidden is what lets the words slide up out of nothing — the
+   padding/margin pair stops it clipping descenders at this line-height */
+.hero__h1 .line{
+  display:block;overflow:hidden;
+  padding-bottom:.09em;margin-bottom:-.09em;
+}
+.hero__h1 .line > span{display:inline-block}
+.hero__h1 .line:last-child{padding-left:clamp(0px,7vw,150px)}
+
+.hero__scroll{
+  position:absolute;right:var(--gut);bottom:clamp(44px,7vh,80px);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  font-size:.66rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--ink-55);z-index:1;
+}
+.hero__scroll svg{width:12px;height:40px}
+.hero__scroll path{fill:none;stroke:var(--ink);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.hero__scroll svg{animation:nudge 2.2s var(--ease-io) infinite}
+@keyframes nudge{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(8px);opacity:1}}
+
+/* ═══════════════ 02 PROBLEM ═══════════════ */
+.problem__art{padding-block:20px}
+.steps{margin-top:clamp(28px,3.4vw,44px);display:flex;flex-direction:column}
+.steps li{
+  display:flex;gap:clamp(16px,1.8vw,26px);align-items:baseline;
+  padding-block:clamp(16px,1.9vw,24px);
+  border-top:var(--hair) solid var(--ink-10);
+}
+.steps li:last-child{border-bottom:var(--hair) solid var(--ink-10)}
+.steps__n{
+  font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-40);flex:none;min-width:2.4em;
+}
+.steps p{font-size:clamp(1.05rem,1.7vw,1.5rem);font-weight:600;letter-spacing:-.015em;line-height:1.34}
+
+/* ═══════════════ 03 NIS (pinned morph) ═══════════════ */
+.nis{padding:0}
+.nis__pin{
+  min-height:100svh;
+  display:grid;grid-template-columns:1.15fr .85fr;
+  gap:clamp(28px,4vw,72px);align-items:center;
+  padding:clamp(90px,11vh,140px) var(--gut);
+  max-width:var(--maxw);margin-inline:auto;
+}
+.nis__stage{position:relative}
+.nis__copy{position:relative}
+.nis__h{font-size:clamp(1.9rem,3.6vw,3.4rem)}
+
+/* Morph states — the two copy states are stacked in the same grid cell so the
+   block always sizes to the taller of them. A fixed min-height would overlap
+   as soon as either state wrapped to one more line than budgeted. */
+.nis__h,
+.nis__copy .lead{display:grid}
+.nis__h > [data-morph],
+.nis__copy .lead > [data-morph]{grid-area:1/1;width:100%}
+[data-morph="in"]{opacity:0}
+
+
+/* ═══════════════ 04 HOW ═══════════════ */
+.how__head{grid-column:1 / -1}
+.how__title{max-width:16ch;margin-bottom:clamp(50px,7vw,110px)}
+.how__grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,100px);align-items:start}
+.how__sticky{position:sticky;top:0;height:100svh;display:flex;align-items:center}
+.how__art{width:100%}
+/* Class is the single source of truth; the transition is decoration only.
+   Nothing writes inline opacity here, so the state can never be stranded. */
+.how__scene{
+  opacity:0;transform:translateY(18px) scale(.985);
+  transition:opacity .5s var(--ease),transform .7s var(--ease);
+}
+.how__scene.is-on{opacity:1;transform:none}
+
+/* Lead-in and lead-out for the scrollytelling.
+   The stage is pinned only while the grid is taller than the viewport, and
+   without this padding the FIRST and LAST steps cross the centre line before
+   the stage has pinned / after it has released — so stages 1 and 4 were never
+   read beside a centred illustration, only 2 and 3 were. Roughly
+   (50svh - half a step) at each end puts every step's centre inside the
+   pinned window. */
+.how__steps{
+  display:flex;flex-direction:column;
+  padding-block:clamp(140px,24svh,300px);
+}
+.how__inline{display:none}
+.how__step{
+  padding-block:clamp(60px,16vh,150px);
+  border-top:var(--hair) solid var(--ink-10);
+  opacity:.32;transition:opacity .5s var(--ease);
+}
+.how__step:first-child{border-top:0}
+.how__step.is-on{opacity:1}
+.how__no{
+  font-size:.72rem;font-weight:700;letter-spacing:.22em;color:var(--ink-40);
+  display:block;margin-bottom:14px;font-variant-numeric:tabular-nums;
+}
+.how__step h3{font-size:clamp(1.8rem,3.4vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1}
+.how__step p{margin-top:16px;color:var(--ink-70);max-width:42ch;font-size:var(--t-lead);line-height:1.5}
+
+/* ═══════════════ RESEARCH ═══════════════ */
+/* ── depth layer behind the items ── */
+.research{overflow:hidden}
+.research__bg{
+  position:absolute;inset:-8% -4%;
+  z-index:0;pointer-events:none;
+}
+.research__bg svg{width:100%;height:100%}
+.research__bg-far{opacity:.055}
+.research__bg-mid{opacity:.11}
+.research__bg-near{opacity:.16}
+.research .wrap{position:relative;z-index:1}
+@media (max-width:720px){
+  /* kept on phones, but lighter and pulled wider so the branching still
+     reads behind a single column */
+  /* preserveAspectRatio="slice" on a tall, narrow box zooms the drawing
+     enormously and every line runs off both edges. Giving the box the
+     viewBox's own ratio makes slice behave like meet, so the branching
+     reads whole instead of as stray lines leaving the screen. */
+  .research__bg{
+    inset:auto -12% auto -12%;
+    top:14%;height:auto;
+    aspect-ratio:1400 / 1000;
+  }
+  .research__bg-far{opacity:.05}
+  .research__bg-mid{opacity:.09}
+  .research__bg-near{opacity:.12}
+}
+
+/* Placed on the 12-column grid at four different spans and offsets rather
+   than in equal cells — an even grid of four reads as a stock feature strip
+   no matter how the cells are styled. No boxes: whitespace does the grouping,
+   which also keeps the section free of dividers. */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  column-gap:clamp(24px,3vw,56px);
+  row-gap:clamp(64px,9vw,150px);
+  margin-top:clamp(60px,8vw,120px);
+}
+.card{position:relative}
+.card:nth-child(1){grid-column:1 / span 5}
+.card:nth-child(2){grid-column:8 / span 5;margin-top:clamp(56px,9vw,160px)}
+.card:nth-child(3){grid-column:2 / span 5}
+.card:nth-child(4){grid-column:8 / span 5;margin-top:clamp(40px,6vw,110px)}
+
+.card__ill{margin-bottom:clamp(24px,2.6vw,38px)}
+.card__ill svg{max-width:230px;transition:transform .7s var(--ease)}
+.card:hover .card__ill svg{transform:translateY(-6px)}
+.card h3{
+  font-size:clamp(1.35rem,2.3vw,2.05rem);
+  font-weight:800;letter-spacing:-.03em;line-height:1.05;
+}
+.card p{margin-top:14px;color:var(--ink-70);font-size:1rem;line-height:1.6;max-width:42ch}
+/* the concrete work, set as a spec line under the prose.
+   max-width:none because `.card p` caps at 42ch, which at this tracking
+   wrapped the spec line after two words. */
+.card .card__meta{
+  margin-top:clamp(16px,1.8vw,24px);
+  max-width:none;
+  font-size:.7rem;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-40);
+}
+
+/* ═══════════════ 06 RECOGNITION ═══════════════ */
+.recog__card{
+  display:flex;gap:clamp(22px,2.4vw,38px);align-items:center;
+  padding:clamp(26px,3vw,44px);
+  border:var(--hair) solid var(--ink-18);
+}
+.recog__mark{flex:none;width:clamp(76px,7vw,110px)}
+.recog__grade{
+  font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
+  margin-bottom:8px;
+}
+.recog__body h3{font-size:var(--t-h3);font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.recog__org{color:var(--ink-55);margin-top:6px;font-size:.96rem}
+
+.recog__row{
+  display:grid;grid-template-columns:auto 1fr auto;gap:clamp(16px,2vw,30px);
+  align-items:baseline;padding-block:clamp(20px,2.2vw,28px);
+  border-bottom:var(--hair) solid var(--ink-10);
+}
+.recog__row:first-of-type{border-top:var(--hair) solid var(--ink-10);margin-top:clamp(20px,2.4vw,32px)}
+.recog__year{font-variant-numeric:tabular-nums;font-weight:700;font-size:.9rem;min-width:3ch}
+.recog__row p{font-weight:600;font-size:1.05rem;letter-spacing:-.01em}
+.recog__meta{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-40)}
+.recog__row--empty p{font-weight:500;color:var(--ink-55)}
+
+/* ═══════════════ 07 INTERNSHIPS ═══════════════ */
+.tracks{margin-top:clamp(46px,6vw,84px);border-top:var(--hair) solid var(--ink-18)}
+.track{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;
+  gap:clamp(18px,3vw,54px);align-items:center;
+  padding-block:clamp(26px,3.4vw,46px);
+  border-bottom:var(--hair) solid var(--ink-10);
+  position:relative;cursor:default;
+}
+/* The indent is a transform on the CHILDREN, never padding on the row.
+   Animating padding relayouts the list every hover frame; and translating
+   the row itself would drag its ::before highlight off the left edge. */
+.track > *{
+  position:relative;z-index:1;
+  transition:transform .55s var(--ease);
+}
+.track::before{
+  content:"";position:absolute;left:0;top:0;height:100%;width:100%;
+  background:var(--ink-06);transform:scaleX(0);transform-origin:left;
+  transition:transform .6s var(--ease);z-index:0;
+}
+.track:hover > *{transform:translateX(clamp(12px,1.6vw,28px))}
+.track:hover::before{transform:scaleX(1)}
+.track__name{font-size:clamp(1.5rem,3.1vw,2.7rem);font-weight:800;letter-spacing:-.035em;line-height:1}
+.track__desc{color:var(--ink-55);font-size:1rem;line-height:1.5}
+.track__arrow{width:40px;flex:none;opacity:0;transform:translateX(-12px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.track:hover .track__arrow{opacity:1;transform:translateX(clamp(12px,1.6vw,28px))}
+
+.intern__cta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:clamp(18px,2.6vw,40px);
+  margin-top:clamp(40px,5vw,70px);
+}
+
+/* ═══════════════ 08 COLLABORATION ═══════════════ */
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(26px,3vw,40px);margin-bottom:clamp(30px,3.6vw,48px)}
+.pills li{
+  border:var(--hair) solid var(--ink-18);
+  padding:.55em 1.1em;font-size:.88rem;font-weight:600;
+  transition:background .4s var(--ease),color .4s var(--ease);
+}
+.pills li:hover{background:var(--ink);color:var(--paper)}
+
+/* ═══════════════ 09 VISION ═══════════════ */
+.vision{padding:0;background:var(--paper)}
+.vision__pin{
+  min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(28px,4.5vh,56px);
+  padding:clamp(88px,11vh,120px) var(--gut) clamp(56px,8vh,90px);
+  max-width:var(--maxw);margin-inline:auto;width:100%;
+}
+/* Capped by WIDTH, not height: the svg keeps its 3:1 ratio, so bounding the
+   width bounds the height without letterboxing the drawing away from the
+   left edge that the labels are aligned to. */
+.vision__art{position:relative;width:100%;max-width:1080px;margin-inline:auto}
+.vision__tag{
+  position:absolute;font-size:.72rem;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-55);white-space:nowrap;
+  transform:translateY(-160%);
+}
+.vision__tag--a{left:0;top:14%}
+.vision__tag--b{left:0;top:50%}
+.vision__tag--c{left:0;top:86%}
+.vision__copy{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,72px);align-items:end}
+/* smaller than the global .h1-alt: this one shares a pinned screen */
+.vision__copy .h1-alt{font-size:clamp(2.2rem,4.9vw,4.6rem)}
+.vision__copy .eyebrow{grid-column:1/-1}
+.vision__copy .lead{margin-top:0}
+
+/* ═══════════════ 10 CONTACT ═══════════════ */
+.contact__h{
+  font-size:var(--t-h1);font-weight:900;line-height:.88;letter-spacing:-.045em;
+}
+.contact__h .line{display:block;overflow:hidden;padding-bottom:.09em;margin-bottom:-.09em}
+.contact__h .line > span{display:inline-block}
+
+.channels{margin-top:clamp(50px,7vw,100px);border-top:var(--hair) solid var(--ink-18)}
+.channel{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);
+  gap:clamp(16px,3vw,50px);align-items:baseline;
+  padding-block:clamp(22px,2.8vw,38px);
+  border-bottom:var(--hair) solid var(--ink-10);
+}
+.channel > *{transition:transform .5s var(--ease)}
+.channel:hover > *{transform:translateX(clamp(10px,1.4vw,24px))}
+.channel__k{font-size:.74rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-40)}
+.channel__v{
+  font-size:clamp(1.15rem,2.4vw,2rem);font-weight:700;letter-spacing:-.03em;
+  padding-bottom:2px;position:relative;
+}
+.channel__v::after{
+  content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;
+  background:var(--ink);
+  transform:scaleX(0);transform-origin:right;
+  transition:transform .5s var(--ease);
+}
+.channel:hover .channel__v::after{transform:scaleX(1);transform-origin:left}
+
+.contact__end{margin-top:clamp(52px,7vw,96px)}
+.contact__end svg{max-width:100%}
+
+/* ═══════════════ FOOTER ═══════════════ */
+.foot{padding-block:clamp(40px,5vw,70px) clamp(28px,3.5vw,48px)}
+.foot__in{
+  display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:baseline;gap:14px;
+  font-size:.85rem;color:var(--ink-55);
+}
+.foot__mark{
+  font-weight:900;color:var(--ink);letter-spacing:-.03em;
+  font-size:clamp(1.05rem,1.6vw,1.35rem);
+}
+
+/* ═══════════════ reveal base state ═══════════════ */
+[data-reveal]{opacity:0;transform:translateY(24px)}
+.no-motion [data-reveal]{opacity:1;transform:none}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+   Three breakpoints. The rule throughout: below 1040px every
+   two-column split stacks; below 720px the pinned scenes stop
+   pinning (see main.js) and play as ordinary reveals, because
+   pin + a resizing mobile address bar is a jank generator.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── tablet / small laptop ─────────────────────────────── */
+@media (max-width:1040px){
+
+  .grid{gap:clamp(30px,5vw,50px)}
+  .col-5,.col-6,.col-7{grid-column:span 12}
+
+  /* Section 2 is HELD like section 3: .problem gives the scroll room, the
+     .wrap sticks for a viewport of it, and the three points write themselves
+     in across that travel (see initProblem). The drawing moves behind the
+     text rather than below it — the copy describes a broken signal, so the
+     broken signal belongs behind the words, and it keeps the held box down
+     to one viewport. */
+  /* .problem.sec--tall, not .problem — `.sec--tall{min-height:0}` appears
+     later in this same block at equal specificity and would otherwise win,
+     leaving the section with no scroll room for the sticky to travel. */
+  .problem.sec--tall{min-height:200svh}
+  .problem > .wrap{
+    position:sticky;top:0;
+    height:100svh;
+    display:flex;align-items:center;
+    padding-block:var(--sec-y);
+  }
+  .problem__text{position:relative;z-index:1;order:1}
+  .problem__art{
+    position:absolute;left:0;right:0;bottom:5%;
+    order:2;width:100%;max-width:none;margin:0;
+    opacity:.15;z-index:0;pointer-events:none;
+  }
+  .collab__art{order:2;max-width:520px;margin-inline:auto}
+  .collab__copy{order:1}
+
+  .nis__pin{
+    display:flex;flex-direction:column;
+    min-height:0;gap:clamp(28px,5vw,44px);
+    padding-block:var(--sec-y);
+  }
+  /* Text first, drawing second. The morph gets its room from an explicit
+     ScrollTrigger range instead of from a sticky stage or extra height. */
+  .nis__copy{order:1}
+  .nis__stage{order:2;max-width:min(420px,86vw);margin-inline:auto;width:100%}
+  /* Held during the transition, like desktop — but with CSS position:sticky
+     rather than a ScrollTrigger pin. A JS pin on mobile inserts a spacer and
+     re-measures the document, which is both the classic source of URL-bar
+     jank and what made this section's geometry unstable between loads.
+     Sticky needs no spacer and no re-measure.
+     The section provides the scroll room; the inner box does the holding. */
+  .nis{min-height:210svh}
+  .nis__pin{
+    position:sticky;top:0;
+    height:100svh;min-height:0;
+    justify-content:center;
+    padding-block:var(--sec-y);
+  }
+
+  /* How, stacked: the shared sticky stage is dropped entirely. A sticky
+     band covers the step heading as it scrolls underneath, and the whole
+     point of the stage — one illustration swapping in place — needs a tall
+     viewport to read. Each step carries its own glyph instead. */
+  .how__grid{grid-template-columns:1fr;gap:0}
+  /* Carousel. The whole grid is held — heading and drawing both stay put —
+     while the step text slides through it: the outgoing step leaves to the
+     left and the next arrives from the right. The steps are stacked in one
+     absolutely-positioned box so they occupy the same place rather than
+     queueing up the page. */
+  .how{min-height:430svh}
+  .how__grid{
+    position:sticky;top:0;
+    height:100svh;
+    display:flex;flex-direction:column;justify-content:center;
+    /* the base rule sets align-items:start, which in a COLUMN flex makes every
+       child shrink-to-fit instead of stretching — .how__steps has only
+       absolutely-positioned children, so it collapsed to width 0 */
+    align-items:stretch;
+    gap:clamp(14px,3vh,26px);
+    padding-block:clamp(60px,10vh,90px) clamp(24px,4vh,40px);
+    overflow:hidden;
+  }
+  .how__head{margin:0}
+  .how__title{margin-bottom:0;max-width:20ch}
+  .how__sticky{
+    position:static;height:auto;
+    display:flex;align-items:center;justify-content:center;
+    padding:0;background:none;
+  }
+  .how__art{max-width:min(190px,44vw);margin-inline:auto}
+  .how__inline{display:none}
+  /* no sticky stage below 1040px, so the lead-in is just dead space */
+  .how__steps{
+    position:relative;
+    flex:1 1 auto;min-height:clamp(230px,32svh,300px);
+    padding:0;
+  }
+  .how__step{
+    position:absolute;inset:0;
+    padding:0;border:0;
+    opacity:1;                 /* JS owns opacity in carousel mode */
+    display:flex;flex-direction:column;justify-content:flex-start;
+    will-change:transform;
+  }
+
+  .cards{grid-template-columns:1fr;row-gap:clamp(52px,9vw,86px)}
+  .card:nth-child(1),.card:nth-child(2),
+  .card:nth-child(3),.card:nth-child(4){grid-column:1 / -1;margin-top:0}
+
+  .vision__pin{min-height:0;padding-block:var(--sec-y)}
+  .vision__copy{grid-template-columns:1fr;gap:22px}
+}
+
+/* ── phone ─────────────────────────────────────────────── */
+@media (max-width:720px){
+  :root{
+    --sec-y:clamp(56px,7.6vh,84px);
+    --t-body:clamp(1rem,3.6vw,1.05rem);
+    --t-lead:clamp(1.02rem,4vw,1.18rem);
+  }
+
+  /* hero: art dropped back so the headline stays legible over it */
+  .hero{padding-block:clamp(90px,16vh,130px) clamp(70px,12vh,100px)}
+  .hero__art{opacity:.5;inset:-4% -14%}
+  .hero__h1 .line:last-child{padding-left:0}
+  .hero__scroll{display:none}
+
+  .eyebrow{flex-wrap:wrap;gap:.6em}
+
+  /* direction is owned by the section wrapper on mobile (initMobileFlow),
+     so individual elements must not also carry a vertical offset */
+  [data-reveal]{transform:none}
+
+  /* Full-bleed line art. Confined inside the 20px gutter the drawings read
+     as cramped thumbnails; edge to edge they read as intended. */
+  /* .nis__stage is deliberately NOT in this group — it is a contained
+     sticky element now, and full-bleed would make it fill the screen while
+     it holds. */
+  .problem__art,
+  .collab__art{
+    width:calc(100% + var(--gut) * 2);
+    max-width:none;
+    margin-inline:calc(var(--gut) * -1);
+  }
+  .how__inline{margin-left:calc(var(--gut) * -0.5)}
+
+  .steps li{flex-direction:column;gap:4px}
+  .steps__n{min-width:0}
+
+  /* Glyph beside the text rather than stacked above it: four stacked
+     cards made this section an unreasonably long column on a phone. */
+  .card{
+    max-width:none;
+    display:grid;
+    grid-template-columns:76px minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    column-gap:18px;row-gap:6px;
+    align-items:start;
+  }
+  /* explicit placement — with only two columns, auto-flow drops the
+     paragraph into the glyph column and shreds it to one word per line */
+  .card__ill{grid-column:1;grid-row:1 / span 3;margin-bottom:0}
+  .card h3{grid-column:2;grid-row:1;align-self:center}
+  .card p{grid-column:2;grid-row:2;margin-top:0;max-width:none}
+  .card .card__meta{grid-column:2;grid-row:3;margin-top:10px;font-size:.64rem}
+  .card__ill svg{max-width:76px}
+  .cards{row-gap:clamp(32px,7vw,48px)}
+
+  .recog__card{flex-direction:column;align-items:flex-start;gap:18px}
+  /* flush-left stack: the dash column and the indented meta label made
+     this read as a broken table rather than a list */
+  .recog__row{grid-template-columns:1fr;row-gap:4px}
+  .recog__year{display:none}
+  .recog__meta{grid-column:1}
+
+  .track{grid-template-columns:1fr;gap:8px}
+  .track__desc{grid-column:1}
+  .track__arrow{display:none}
+  .track:hover > *{transform:none}
+
+  .intern__cta{flex-direction:column;align-items:flex-start;gap:16px}
+
+  .channel{grid-template-columns:1fr;gap:4px}
+  .channel:hover > *{transform:none}
+
+  /* vision: the three labels move above the drawing and read as a row */
+  .vision__art{display:flex;flex-wrap:wrap;align-items:flex-start}
+  .vision__art svg{order:2;flex:0 0 100%}
+  .vision__tag{position:static;order:1;display:inline-block;margin:0 14px 12px 0}
+
+  /* The .sec--tall floor exists so two sections can't share a desktop
+     viewport. On a phone they never do, so all it adds is empty space —
+     and because the box is centred, short sections end up sitting low
+     rather than in the middle. Sections size to their content instead. */
+  .sec--tall{min-height:0;display:block}
+
+  /* full width below 1040px — a half panel leaves too little room for type */
+  .menu{width:100%;padding-inline:var(--gut)}
+  .menu-scrim{display:none}
+  .menu{padding-top:clamp(78px,11vh,110px)}
+  .menu__list a{font-size:clamp(1.35rem,6.2vw,2.1rem)}
+  .menu__list{gap:7px}
+  /* the drawings move behind the type and calm down at phone size */
+  /* On a phone the free red is the band above the items and the band below
+     the footer rule. Anything in between lands on type. */
+  .menu__art .menu__fig{opacity:.5}
+  .menu__art .menu__fig--neuro{right:-10%;top:4%;width:60vw}
+  .menu__art .menu__fig--semi{right:auto;left:-5%;top:auto;bottom:3%;width:36vw}
+  .menu__art .menu__fig--ai{right:3%;bottom:4%;width:32vw}
+
+  .foot__in{flex-direction:column;gap:8px}
+}
+
+/* ── small phone ───────────────────────────────────────── */
+@media (max-width:400px){
+  :root{--gut:18px}
+  .hero__h1{font-size:clamp(2.7rem,13vw,3.4rem)}
+  .menu__list a{font-size:1.22rem}
+  .menu__list{gap:5px}
+  .track__name{font-size:1.35rem}
+}
+
+/* ── short landscape (phones turned sideways) ──────────── */
+@media (max-height:520px) and (orientation:landscape){
+  .hero{min-height:auto;padding-block:110px 60px}
+  .how__sticky{position:relative;top:auto;height:auto}
+  .menu{justify-content:flex-start;overflow-y:auto}
+  .menu__list a{font-size:1.3rem}
+  .menu__fig{display:none}
+}
+
+/* ── coarse pointers: no hover-only affordances ────────── */
+@media (hover:none){
+  .track__arrow{display:none}
+  .track:hover > *{transform:none}
+  .track:hover::before{transform:scaleX(0)}
+  .channel:hover > *{transform:none}
+  .btn:hover{color:var(--paper)}
+  .btn:hover::after{transform:translateY(100%)}
+  .btn--ghost:hover{color:var(--ink)}
+  .btn:active{transform:scale(.98);color:var(--ink)}
+  .btn:active::after{transform:translateY(0)}
+  .btn--ghost:active{color:var(--paper)}
+  .card:hover .card__ill svg{transform:none}
+  .pills li:hover{background:none;color:inherit}
+}
+
+/* ═══════════════ reduced motion ═══════════════ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  [data-reveal]{opacity:1 !important;transform:none !important}
+  /* only the resolved state of the morph is shown, never both at once */
+  .nis__stage [data-morph="out"],
+  .nis__copy [data-morph="out"]{display:none}
+  .nis__stage [data-morph="in"],
+  .nis__copy [data-morph="in"]{opacity:1}
+}
+
+/* ═══════════════ print ═══════════════ */
+@media print{
+  .nav,.menu,.menu-scrim,.hero__scroll,.hero__art,.thread{display:none}
+  [data-reveal]{opacity:1;transform:none}
+  .sec{padding-block:24px;break-inside:avoid}
+}

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanoroutes — Goodbye Guesswork. Hello Nanotech.</title>
+<meta name="description" content="Nanoroutes is building the Neuro Information System (NIS) — an instrument for reading the nervous system as structured information rather than inference.">
+<meta name="theme-color" content="#ffffff">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nanoroutes — Goodbye Guesswork. Hello Nanotech.">
+<meta property="og:description" content="Building the Neuro Information System: a route from signal to meaning.">
+<meta property="og:url" content="https://nanoroutes.com/">
+<meta property="og:image" content="https://nanoroutes.com/assets/img/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://nanoroutes.com/">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<!-- entry animations start from opacity:0; without JS they must not stay there -->
+<noscript><style>
+  [data-reveal]{opacity:1 !important;transform:none !important}
+  [data-morph="in"]{opacity:1 !important}
+  [data-morph="out"]{display:none !important}
+</style></noscript>
+</head>
+
+<body>
+
+<a class="skip" href="#hero">Skip to content</a>
+
+<!-- ══════════════════════ THE ROUTING ══════════════════════
+     Filled in by main.js at real pixel dimensions (see initThread).
+
+     It is built in JS rather than authored here because the paths must
+     be measured in the same units they are drawn in: a stretched viewBox
+     plus non-scaling-stroke makes the browser evaluate stroke-dasharray
+     in screen space while getTotalLength() reports viewBox units, and
+     the mismatch turns the draw-on-scroll into a dashed line.
+
+     The routes are orthogonal traces with 45-degree chamfers — the same
+     line language as the hero — and are confined to the margin corridors
+     outside the text column.                                            -->
+<div class="thread" aria-hidden="true"><svg></svg></div>
+
+<!-- ══════════════════════ NAV ══════════════════════ -->
+<header class="nav" id="nav">
+  <a class="nav__mark" href="#hero" aria-label="Nanoroutes, home">
+    <svg viewBox="0 0 22 22" aria-hidden="true" class="nav__glyph">
+      <path d="M2 16 H7 L10 12 H14 L18 6"/>
+      <circle cx="2" cy="16" r="1.6"/>
+      <circle cx="18" cy="6" r="1.6"/>
+      <circle cx="11.8" cy="12" r="1.2"/>
+    </svg>
+  </a>
+
+
+  <!-- icon only: the label lives in aria-label so the bar stays wordless -->
+  <button class="nav__toggle" id="menuToggle" aria-expanded="false"
+          aria-controls="menu" aria-label="Open menu">
+    <span class="nav__toggle-bars" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</header>
+
+<!-- ══════════════════════ MENU OVERLAY ══════════════════════
+     The one place red appears. The page itself stays black-on-white;
+     the brief specifies a red navigation, so the colour is scoped here
+     and nowhere else.                                                  -->
+<!-- The panel's leading edge. In objectBoundingBox units, so it scales with
+     the panel: the curve's tip sits at x=0 (the panel's final left edge) from
+     the first frame and never moves — only the top and bottom corners travel
+     left to meet it, which is what flattens the edge. b=1 is a leaf hugging
+     the right edge; b=0 is the full rectangle. -->
+<svg class="menu-defs" aria-hidden="true" width="0" height="0">
+  <defs>
+    <clipPath id="menuClip" clipPathUnits="objectBoundingBox">
+      <path id="menuClipPath" d="M1,0 Q0,0.5 1,1 L1,1 L1,0 Z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<div class="menu-scrim" id="menuScrim" hidden></div>
+
+<div class="menu" id="menu" hidden>
+
+
+  <!-- Black thin-line drawings of the three fields, scattered across the
+       red the way the reference does. Kept off the type column. -->
+  <div class="menu__art ill" aria-hidden="true">
+
+    <!-- Neuroscience — a neuron -->
+    <svg class="menu__fig menu__fig--neuro" viewBox="0 0 250 190">
+      <circle cx="80" cy="100" r="22"/>
+      <path d="M62 84 L30 58 M62 84 L26 88 M58 102 L20 112 M64 116 L34 144 M80 78 L74 40"/>
+      <path d="M30 58 l-11 -8 M30 58 l3 -13 M26 88 l-13 -5 M20 112 l-12 5 M34 144 l-6 12 M74 40 l-10 -6 M74 40 l8 -10"/>
+      <path d="M102 100 H206"/>
+      <path d="M124 91 v18 M148 91 v18 M172 91 v18"/>
+      <path d="M206 100 l20 -15 M206 100 l20 15 M206 100 h22"/>
+      <circle cx="228" cy="85" r="4"/><circle cx="228" cy="115" r="4"/><circle cx="230" cy="100" r="4"/>
+    </svg>
+
+    <!-- Artificial intelligence — a layered network -->
+    <svg class="menu__fig menu__fig--ai" viewBox="0 0 200 200">
+      <path d="M37 60 L93 40 M37 60 L93 80 M37 100 L93 40 M37 100 L93 120 M37 140 L93 120 M37 140 L93 160"/>
+      <path d="M107 40 L163 80 M107 80 L163 80 M107 120 L163 120 M107 160 L163 120 M107 80 L163 120"/>
+      <circle cx="30" cy="60" r="7"/><circle cx="30" cy="100" r="7"/><circle cx="30" cy="140" r="7"/>
+      <circle cx="100" cy="40" r="7"/><circle cx="100" cy="80" r="7"/>
+      <circle cx="100" cy="120" r="7"/><circle cx="100" cy="160" r="7"/>
+      <circle cx="170" cy="80" r="7"/><circle cx="170" cy="120" r="7"/>
+    </svg>
+
+    <!-- Semiconductors — a die and a wafer -->
+    <svg class="menu__fig menu__fig--semi" viewBox="0 0 230 200">
+      <rect x="56" y="66" width="86" height="76" rx="4"/>
+      <path d="M76 86 h46 v36 h-46 z"/>
+      <path d="M56 82 h-18 M56 104 h-18 M56 126 h-18 M142 82 h18 M142 104 h18 M142 126 h18"/>
+      <path d="M76 66 v-18 M99 66 v-18 M122 66 v-18 M76 142 v18 M99 142 v18 M122 142 v18"/>
+      <path d="M186 60 a44 44 0 1 0 0 88 a44 44 0 1 0 0 -88"/>
+      <path d="M154 96 h64 M154 116 h64 M172 68 v72 M200 68 v72"/>
+    </svg>
+  </div>
+
+  <button class="menu__close" id="menuClose" aria-label="Close menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19"/></svg>
+  </button>
+
+  <nav class="menu__list" aria-label="Full menu">
+    <a href="#hero"><span>Home</span></a>
+    <a href="#vision"><span>Vision</span></a>
+    <a href="#nis"><span>Neuro Information System</span></a>
+    <a href="#collaborate"><span>Research Collaboration</span></a>
+    <a href="#internships"><span>Internship</span></a>
+    <a href="#investors"><span>Investors &amp; Strategic Partnerships</span></a>
+    <a href="#contact"><span>Contact</span></a>
+  </nav>
+
+  <div class="menu__foot">
+    <span>Nanoroutes</span>
+    <a href="mailto:hello@nanoroutes.com">hello@nanoroutes.com</a>
+  </div>
+</div>
+
+<main>
+
+<!-- ══════════════════════ 01 · HERO ══════════════════════ -->
+<section class="hero" id="hero">
+
+  <div class="hero__art ill" data-tilt aria-hidden="true">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+
+      <!-- Each depth layer is two nested groups: the outer one carries the
+           pointer tilt, the inner one carries the scroll parallax, so the two
+           transforms never fight over the same element. -->
+
+      <!-- The headline is bottom-left and enormous, so the drawing is weighted
+           to the top-right and the right edge. Density falls off towards the
+           text: the near layer is crisp, the far layer is barely there. -->
+
+      <!-- far layer : slow, faint, structural -->
+      <g data-tilt-depth="6" opacity=".2">
+        <g data-parallax="-40">
+          <circle data-draw cx="1090" cy="330" r="250"/>
+          <circle data-draw cx="1090" cy="330" r="172"/>
+          <path data-draw d="M840 330 H1340"/>
+          <path data-draw d="M1090 80 V580"/>
+          <path data-draw d="M-60 838 C 300 704 560 900 860 776 S 1200 686 1460 764"/>
+        </g>
+      </g>
+
+      <!-- mid layer : routing traces, kept to the right of the headline -->
+      <g data-tilt-depth="14" opacity=".42">
+        <g data-parallax="-110">
+          <path data-draw d="M1460 470 H1240 L1194 424 H980 L934 470 H700"/>
+          <path data-draw d="M1460 566 H1300 L1254 612 H1010 L964 566 H660"/>
+          <path data-draw d="M1194 424 V304 L1148 258 H1000"/>
+          <path data-draw d="M964 566 V690 L1010 736 H1240"/>
+          <circle data-draw cx="1194" cy="424" r="6"/>
+          <circle data-draw cx="964" cy="566" r="6"/>
+          <circle data-draw cx="1000" cy="258" r="6"/>
+          <circle data-draw cx="1240" cy="736" r="6"/>
+        </g>
+      </g>
+
+      <!-- near layer : one crisp signal across the empty top-right -->
+      <g data-tilt-depth="26">
+        <g data-parallax="-210">
+          <path data-draw d="M700 148 H812 l30 -72 l46 142 l34 -102 l26 62 h58 l30 -42 h180"/>
+          <circle data-draw cx="700" cy="148" r="8"/>
+          <circle data-draw cx="1316" cy="106" r="8"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- The headline carries the hero alone. No standfirst, no buttons:
+       the statement is the whole point, and anything beside it competes. -->
+  <div class="hero__body">
+    <h1 class="hero__h1">
+      <span class="line" data-reveal><span>Goodbye</span> <span>Guesswork.</span></span>
+      <span class="line" data-reveal><span>Hello</span> <span>Nanotech.</span></span>
+    </h1>
+  </div>
+
+  <div class="hero__scroll" aria-hidden="true">
+    <span>Scroll</span>
+    <svg viewBox="0 0 12 40"><path d="M6 0 V32 M1 27 L6 33 L11 27"/></svg>
+  </div>
+</section>
+
+<!-- ══════════════════════ 02 · THE GUESSWORK ══════════════════════ -->
+<section class="sec problem sec--tall" id="problem">
+  <div class="wrap grid">
+
+    <div class="col-6 problem__text">
+      <p class="eyebrow" data-reveal>The Guesswork</p>
+      <h2 class="h2" data-reveal>Today, the nervous&nbsp;system is read by&nbsp;inference.</h2>
+
+      <ol class="steps">
+        <li data-reveal><span class="steps__n">i</span>
+          <p>A signal is sampled — partially, briefly, through noise.</p></li>
+        <li data-reveal><span class="steps__n">ii</span>
+          <p>What was missed is filled in by assumption.</p></li>
+        <li data-reveal><span class="steps__n">iii</span>
+          <p>Every layer built on that assumption inherits its uncertainty.</p></li>
+      </ol>
+
+      <p class="lead" data-reveal>
+        The gap is not a lack of data. It is the absence of a route between the
+        signal and its meaning.
+      </p>
+    </div>
+
+    <div class="col-6 problem__art ill" aria-hidden="true">
+      <svg viewBox="0 0 600 620">
+        <g data-parallax="-30" opacity=".35">
+          <path data-draw d="M60 120 H540 M60 240 H540 M60 360 H540 M60 480 H540"/>
+        </g>
+        <g data-parallax="-80">
+          <!-- broken signal : dashes = the missing information -->
+          <path data-draw d="M60 300 h34 l22 -70 l30 140 l26 -96 h30"/>
+          <path class="ghost" d="M202 274 h44" stroke-dasharray="5 9"/>
+          <path data-draw d="M246 274 l26 92 l30 -150 h28"/>
+          <path class="ghost" d="M330 216 h56" stroke-dasharray="5 9"/>
+          <path data-draw d="M386 216 l24 118 l28 -74 l24 44 h78"/>
+        </g>
+        <g data-parallax="-150">
+          <!-- assumptions drawn as hollow guesses -->
+          <circle data-draw cx="224" cy="274" r="20" stroke-dasharray="3 7"/>
+          <circle data-draw cx="358" cy="216" r="24" stroke-dasharray="3 7"/>
+          <path data-draw d="M224 254 V190 M358 192 V128"/>
+          <path data-draw d="M196 170 h56 M330 108 h56"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 03 · THE ROUTE (pinned morph) ══════════════════════ -->
+<section class="sec nis" id="nis">
+  <div class="nis__pin" data-pin>
+    <div class="nis__stage ill" aria-hidden="true">
+      <svg viewBox="0 0 900 700">
+        <!-- state A : tangle -->
+        <g data-morph="out">
+          <path data-draw d="M180 350 C 240 180 320 540 400 300 S 520 120 560 380 S 660 560 720 340"/>
+          <path data-draw d="M160 420 C 260 300 300 600 420 420 S 560 620 640 400 S 720 260 760 420"/>
+          <path data-draw d="M200 260 C 300 400 340 160 460 340 S 580 460 700 240"/>
+        </g>
+        <!-- state B : resolved route -->
+        <g data-morph="in">
+          <path data-draw d="M120 350 H250 L300 300 H420 L470 350 H600 L650 300 H780"/>
+          <path data-draw d="M300 300 V200 L350 150 H560"/>
+          <path data-draw d="M470 350 V470 L520 520 H700"/>
+          <circle data-draw cx="120" cy="350" r="10"/>
+          <circle data-draw cx="300" cy="300" r="7"/>
+          <circle data-draw cx="470" cy="350" r="7"/>
+          <circle data-draw cx="780" cy="350" r="10"/>
+          <circle data-draw cx="560" cy="150" r="7"/>
+          <circle data-draw cx="700" cy="520" r="7"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="nis__copy">
+      <p class="eyebrow">The Route</p>
+      <h2 class="h2 nis__h">
+        <span data-morph="out">A tangle of&nbsp;readings.</span>
+        <span data-morph="in">One system. One&nbsp;route.</span>
+      </h2>
+      <p class="lead">
+        <span data-morph="out">Signals arrive faster than they can be resolved. What accumulates is volume, not clarity.</span>
+        <span data-morph="in">The <strong>Neuro Information System</strong> is designed to carry a signal from acquisition to meaning along a single, traceable path — where every step can be inspected.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 04 · INSIDE THE SYSTEM (sticky scrollytelling) ══════════════════════ -->
+<section class="sec how" id="how">
+  <div class="wrap how__grid">
+
+    <!-- inside the grid so it can be held together with the drawing -->
+    <div class="how__head">
+      <p class="eyebrow" data-reveal>Inside the System</p>
+    <h2 class="h2 how__title" data-reveal>Four stages, one continuous line.</h2>
+    </div>
+
+
+    <div class="how__sticky">
+      <div class="how__art ill" aria-hidden="true">
+        <svg viewBox="0 0 520 520">
+          <g class="how__frame" data-parallax="-24">
+            <circle data-draw cx="260" cy="260" r="215" opacity=".3"/>
+          </g>
+
+          <!-- 1 · acquire -->
+          <g class="how__scene is-on" data-scene="1">
+            <path data-draw d="M60 260 h40 l26 -84 l34 168 l30 -114 l26 60 h40"/>
+            <path data-draw d="M256 260 h44"/>
+            <circle data-draw cx="330" cy="260" r="46"/>
+            <path data-draw d="M330 214 v-38 M330 306 v38 M284 260 h-24 M376 260 h24"/>
+            <circle data-draw cx="330" cy="260" r="7"/>
+          </g>
+
+          <!-- 2 · structure -->
+          <g class="how__scene" data-scene="2">
+            <path data-draw d="M120 140 h280 M120 210 h280 M120 280 h280 M120 350 h280"/>
+            <path data-draw d="M190 110 v270 M330 110 v270"/>
+            <circle data-draw cx="190" cy="210" r="9"/>
+            <circle data-draw cx="330" cy="280" r="9"/>
+            <circle data-draw cx="260" cy="140" r="9"/>
+            <path data-draw d="M160 420 h200 l30 -34 h-200 z"/>
+          </g>
+
+          <!-- 3 · model -->
+          <g class="how__scene" data-scene="3">
+            <path data-draw d="M120 160 L260 110 L400 160 L400 330 L260 390 L120 330 Z"/>
+            <path data-draw d="M120 160 L260 240 L400 160 M260 240 V390"/>
+            <path data-draw d="M180 200 L340 300 M340 200 L180 300"/>
+            <circle data-draw cx="260" cy="110" r="8"/>
+            <circle data-draw cx="120" cy="330" r="8"/>
+            <circle data-draw cx="400" cy="330" r="8"/>
+            <circle data-draw cx="260" cy="240" r="12"/>
+          </g>
+
+          <!-- 4 · route -->
+          <g class="how__scene" data-scene="4">
+            <path data-draw d="M80 340 H180 L220 300 H300 L340 260 H420"/>
+            <path data-draw d="M220 300 V200 L260 160 H420"/>
+            <circle data-draw cx="80" cy="340" r="10"/>
+            <circle data-draw cx="220" cy="300" r="7"/>
+            <path data-draw d="M420 260 l-26 -16 v32 z"/>
+            <path data-draw d="M420 160 l-26 -16 v32 z"/>
+            <path data-draw d="M120 420 h280" opacity=".3"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <ol class="how__steps">
+      <li class="how__step" data-scene-trigger="1">
+        <div class="how__inline ill" aria-hidden="true">
+          <svg viewBox="60 90 400 350"><path data-draw d="M60 260 h40 l26 -84 l34 168 l30 -114 l26 60 h40"/><path data-draw d="M256 260 h44"/><circle data-draw cx="330" cy="260" r="46"/><path data-draw d="M330 214 v-38 M330 306 v38 M284 260 h-24 M376 260 h24"/><circle data-draw cx="330" cy="260" r="7"/></svg>
+        </div>
+        <span class="how__no">01</span>
+        <h3>Acquire</h3>
+        <p>Capture neural signal with the fidelity the question actually requires — instrumentation first, interpretation later.</p>
+      </li>
+      <li class="how__step" data-scene-trigger="2">
+        <div class="how__inline ill" aria-hidden="true">
+          <svg viewBox="60 90 400 350"><path data-draw d="M120 140 h280 M120 210 h280 M120 280 h280 M120 350 h280"/><path data-draw d="M190 110 v270 M330 110 v270"/><circle data-draw cx="190" cy="210" r="9"/><circle data-draw cx="330" cy="280" r="9"/><circle data-draw cx="260" cy="140" r="9"/><path data-draw d="M160 420 h200 l30 -34 h-200 z"/></svg>
+        </div>
+        <span class="how__no">02</span>
+        <h3>Structure</h3>
+        <p>Give the recording a shape: indexed, aligned, comparable. Data that can be queried instead of merely stored.</p>
+      </li>
+      <li class="how__step" data-scene-trigger="3">
+        <div class="how__inline ill" aria-hidden="true">
+          <svg viewBox="60 90 400 350"><path data-draw d="M120 160 L260 110 L400 160 L400 330 L260 390 L120 330 Z"/><path data-draw d="M120 160 L260 240 L400 160 M260 240 V390"/><path data-draw d="M180 200 L340 300 M340 200 L180 300"/><circle data-draw cx="260" cy="110" r="8"/><circle data-draw cx="120" cy="330" r="8"/><circle data-draw cx="400" cy="330" r="8"/><circle data-draw cx="260" cy="240" r="12"/></svg>
+        </div>
+        <span class="how__no">03</span>
+        <h3>Model</h3>
+        <p>Relate structure to structure. Machine learning applied where it is accountable — and traceable back to the raw signal.</p>
+      </li>
+      <li class="how__step" data-scene-trigger="4">
+        <div class="how__inline ill" aria-hidden="true">
+          <svg viewBox="60 90 400 350"><path data-draw d="M80 340 H180 L220 300 H300 L340 260 H420"/><path data-draw d="M220 300 V200 L260 160 H420"/><circle data-draw cx="80" cy="340" r="10"/><circle data-draw cx="220" cy="300" r="7"/><path data-draw d="M420 260 l-26 -16 v32 z"/><path data-draw d="M420 160 l-26 -16 v32 z"/></svg>
+        </div>
+        <span class="how__no">04</span>
+        <h3>Route</h3>
+        <p>Deliver an answer that carries its own provenance, so the reasoning behind it can be followed end to end.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ══════════════════════ RESEARCH AREAS ══════════════════════ -->
+<section class="sec research sec--tall" id="research">
+
+  <!-- Background depth layer: the trunk actually splitting into four, drawn
+       very faint. Three groups at different parallax rates, so the section
+       has real depth behind the items rather than one flat plane. -->
+  <div class="research__bg ill" aria-hidden="true">
+    <svg viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMid slice">
+      <g class="research__bg-far">
+        <circle cx="250" cy="500" r="430"/>
+        <circle cx="250" cy="500" r="300"/>
+        <path d="M-60 500 H1460"/>
+      </g>
+      <g class="research__bg-mid">
+        <path d="M-60 500 H250"/>
+        <path d="M250 500 C 430 500 470 170 660 170 H1300"/>
+        <path d="M250 500 C 410 500 450 385 620 385 H1340"/>
+        <path d="M250 500 C 410 500 450 615 620 615 H1340"/>
+        <path d="M250 500 C 430 500 470 830 660 830 H1300"/>
+      </g>
+      <g class="research__bg-near">
+        <circle cx="250" cy="500" r="16"/>
+        <circle cx="1300" cy="170" r="9"/>
+        <circle cx="1340" cy="385" r="9"/>
+        <circle cx="1340" cy="615" r="9"/>
+        <circle cx="1300" cy="830" r="9"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+    <!-- wrapper carries the parallax; the children keep their own reveal, so
+         no element is driven by two tweens -->
+    <div class="research__head">
+      <p class="eyebrow" data-reveal>Research Areas</p>
+      <h2 class="h2" data-reveal>Where the line splits.</h2>
+      <p class="lead lead--wide" data-reveal>
+        Four problems that only make sense solved together. Each is a field in its
+        own right, and each is usually handed off to the next with something lost
+        in between. The Neuro Information System is the attempt to keep them on
+        one continuous route.
+      </p>
+    </div>
+
+    <div class="cards">
+      <article class="card" data-reveal>
+        <div class="card__ill ill" aria-hidden="true">
+          <svg viewBox="0 0 200 140">
+            <path data-draw d="M20 120 V70 M50 120 V40 M80 120 V88 M110 120 V56"/>
+            <path data-draw d="M10 120 H120"/>
+            <path data-draw d="M140 40 L176 62 L176 104 L140 82 Z"/>
+            <path data-draw d="M140 40 V82 M140 82 L120 96"/>
+            <circle data-draw cx="140" cy="40" r="5"/>
+            <circle data-draw cx="176" cy="62" r="5"/>
+            <circle data-draw cx="176" cy="104" r="5"/>
+          </svg>
+        </div>
+        <h3>Neuroinformatics</h3>
+        <p>Neural recordings arrive in as many formats as the labs that made them. This
+          is the work of giving them one structure — indexed, aligned, comparable —
+          so that a question can be put to all of them at once instead of one at a time.</p>
+        <p class="card__meta">Schemas · Provenance · Interoperability</p>
+      </article>
+
+      <article class="card" data-reveal>
+        <div class="card__ill ill" aria-hidden="true">
+          <svg viewBox="0 0 200 140">
+            <path data-draw d="M100 20 C 150 20 176 56 176 76 C 176 106 140 124 100 124 C 60 124 24 106 24 76 C 24 56 50 20 100 20 Z"/>
+            <path data-draw d="M100 34 C 136 34 158 60 158 78 C 158 100 132 112 100 112 C 68 112 42 100 42 78 C 42 60 64 34 100 34 Z"/>
+            <path data-draw d="M100 48 C 122 48 138 64 138 78 C 138 94 122 100 100 100 C 78 100 62 94 62 78 C 62 64 78 48 100 48 Z"/>
+            <path data-draw d="M100 20 V124"/>
+          </svg>
+        </div>
+        <h3>Neuroimaging</h3>
+        <p>Reading anatomy and activity out of an image is an interpretation, so it is
+          treated as one: segmentation and registration that record how they reached
+          an answer, in a form somebody else can check.</p>
+        <p class="card__meta">Segmentation · Registration · Reproducibility</p>
+      </article>
+
+      <article class="card" data-reveal>
+        <div class="card__ill ill" aria-hidden="true">
+          <svg viewBox="0 0 200 140">
+            <path data-draw d="M14 88 h14 l12 -46 l18 84 l14 -60 l12 34 l10 -20 h16"/>
+            <path data-draw d="M110 70 h18"/>
+            <path data-draw d="M128 34 h44 l-22 72 z"/>
+            <path data-draw d="M150 106 v18 h36"/>
+            <path data-draw d="M186 124 l-10 -7 v14 z"/>
+          </svg>
+        </div>
+        <h3>Signal Processing</h3>
+        <p>Every filter is a decision about what to throw away. The aim is to separate
+          signal from noise without quietly discarding whatever has not been
+          understood yet — the part that is usually the most interesting.</p>
+        <p class="card__meta">Filtering · Feature extraction · Artefact handling</p>
+      </article>
+
+      <article class="card" data-reveal>
+        <div class="card__ill ill" aria-hidden="true">
+          <svg viewBox="0 0 200 140">
+            <rect data-draw x="66" y="46" width="68" height="60" rx="4"/>
+            <path data-draw d="M78 62 h44 v28 h-44 z"/>
+            <path data-draw d="M66 60 h-18 M66 76 h-18 M66 92 h-18 M134 60 h18 M134 76 h18 M134 92 h18"/>
+            <path data-draw d="M100 46 V24"/>
+            <path data-draw d="M78 20 C 88 8 112 8 122 20" opacity=".55"/>
+            <path data-draw d="M66 14 C 82 -6 118 -6 134 14" opacity=".3"/>
+            <circle data-draw cx="100" cy="24" r="4"/>
+          </svg>
+        </div>
+        <h3>Brain–Computer Interface</h3>
+        <p>A path from intention to instruction. Held to latency, reliability and honest
+          evaluation rather than to a demonstration that works once, on one person,
+          on a good day.</p>
+        <p class="card__meta">Decoding · Latency · Evaluation</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 06 · RECOGNITION ══════════════════════ -->
+<section class="sec recog sec--tall" id="recognition">
+  <div class="wrap grid">
+    <div class="col-5">
+      <p class="eyebrow" data-reveal>Recognition</p>
+      <h2 class="h2" data-reveal>Credibility, stated plainly.</h2>
+      <p class="lead" data-reveal>
+        Nanoroutes states only what has been earned. This page grows as the record does —
+        the first NIS papers are in preparation.
+      </p>
+    </div>
+
+    <div class="col-7">
+      <div class="recog__card" data-reveal>
+        <div class="recog__mark ill" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle data-draw cx="60" cy="52" r="34"/>
+            <path data-draw d="M60 26 l7 16 18 2 -13 13 3 18 -15 -9 -15 9 3 -18 -13 -13 18 -2 z"/>
+            <path data-draw d="M44 84 l-8 30 24 -12 24 12 -8 -30"/>
+          </svg>
+        </div>
+        <div class="recog__body">
+          <p class="recog__grade">Grade A+</p>
+          <h3>AI for Digital Health &amp; Imaging</h3>
+          <p class="recog__org">Indian Institute of Science, Bengaluru</p>
+        </div>
+      </div>
+
+      <!-- TEMPLATE — duplicate a .recog__row per verified entry
+      <div class="recog__row" data-reveal>
+        <span class="recog__year">2026</span>
+        <p>Title of the publication or recognition</p>
+        <span class="recog__meta">Venue</span>
+      </div>
+      -->
+
+      <div class="recog__row recog__row--empty" data-reveal>
+        <span class="recog__year">—</span>
+        <p>First NIS publications in preparation.</p>
+        <span class="recog__meta">Forthcoming</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 07 · INTERNSHIPS ══════════════════════ -->
+<section class="sec intern sec--tall" id="internships">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>Internships</p>
+    <h2 class="h2" data-reveal>Build the instrument, not&nbsp;the&nbsp;slide&nbsp;deck.</h2>
+    <p class="lead lead--wide" data-reveal>
+      Four tracks for students who would rather solve an unsolved problem than
+      reproduce a solved one.
+    </p>
+
+    <ul class="tracks">
+      <li class="track" data-reveal>
+        <h3 class="track__name">Neuroinformatics</h3>
+        <p class="track__desc">Data models, pipelines and schemas for neural recordings.</p>
+        <span class="track__arrow ill" aria-hidden="true">
+          <svg viewBox="0 0 40 20"><path d="M0 10 H34 M26 3 l8 7 -8 7"/></svg>
+        </span>
+      </li>
+      <li class="track" data-reveal>
+        <h3 class="track__name">Neuroimaging</h3>
+        <p class="track__desc">Segmentation, registration and reproducible image analysis.</p>
+        <span class="track__arrow ill" aria-hidden="true">
+          <svg viewBox="0 0 40 20"><path d="M0 10 H34 M26 3 l8 7 -8 7"/></svg>
+        </span>
+      </li>
+      <li class="track" data-reveal>
+        <h3 class="track__name">Signal Processing</h3>
+        <p class="track__desc">Filtering, feature extraction and artefact handling on real recordings.</p>
+        <span class="track__arrow ill" aria-hidden="true">
+          <svg viewBox="0 0 40 20"><path d="M0 10 H34 M26 3 l8 7 -8 7"/></svg>
+        </span>
+      </li>
+      <li class="track" data-reveal>
+        <h3 class="track__name">Brain–Computer Interface</h3>
+        <p class="track__desc">Decoding, latency and the honest evaluation of control.</p>
+        <span class="track__arrow ill" aria-hidden="true">
+          <svg viewBox="0 0 40 20"><path d="M0 10 H34 M26 3 l8 7 -8 7"/></svg>
+        </span>
+      </li>
+    </ul>
+
+    <div class="intern__cta" data-reveal>
+      <a class="btn" href="mailto:internships@nanoroutes.com?subject=Internship%20application"><span>Apply by email</span></a>
+      <p class="note">Tell us the problem you want to work on, and what you have already built.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 08 · COLLABORATION ══════════════════════ -->
+<section class="sec collab sec--tall" id="collaborate">
+  <div class="wrap grid">
+    <div class="col-6 collab__art ill" aria-hidden="true">
+      <svg viewBox="0 0 600 420">
+        <g data-parallax="-60">
+          <circle data-draw cx="150" cy="210" r="120" opacity=".35"/>
+          <circle data-draw cx="450" cy="210" r="120" opacity=".35"/>
+        </g>
+        <g data-parallax="-120">
+          <circle data-draw cx="150" cy="150" r="7"/>
+          <circle data-draw cx="96"  cy="240" r="7"/>
+          <circle data-draw cx="204" cy="262" r="7"/>
+          <path data-draw d="M150 150 L96 240 L204 262 Z"/>
+          <circle data-draw cx="450" cy="150" r="7"/>
+          <circle data-draw cx="396" cy="262" r="7"/>
+          <circle data-draw cx="504" cy="240" r="7"/>
+          <path data-draw d="M450 150 L396 262 L504 240 Z"/>
+        </g>
+        <g data-parallax="-180">
+          <path data-draw d="M204 262 C 280 300 320 120 396 262"/>
+          <path data-draw d="M150 150 C 260 60 340 60 450 150"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="col-6 collab__copy">
+      <p class="eyebrow" data-reveal>Collaboration</p>
+      <h2 class="h2" data-reveal>Open to the people who&nbsp;ask better questions.</h2>
+      <p class="lead" data-reveal>
+        Nanoroutes is built to be joined. If your work touches neural data, imaging,
+        silicon or the methods that hold them to account, there is a route here.
+      </p>
+
+      <ul class="pills" data-reveal>
+        <li>Universities</li>
+        <li>Research groups</li>
+        <li>Clinical researchers</li>
+        <li>Semiconductor labs</li>
+        <li>Strategic partners</li>
+      </ul>
+
+      <a class="btn btn--ghost" href="mailto:partnerships@nanoroutes.com?subject=Collaboration" data-reveal><span>Start a conversation</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ INVESTORS ══════════════════════ -->
+<section class="sec invest sec--tall" id="investors">
+  <div class="wrap grid">
+    <div class="col-6">
+      <p class="eyebrow" data-reveal>Investors &amp; Strategic Partnerships</p>
+      <h2 class="h2" data-reveal>Backing an instrument, not&nbsp;a&nbsp;demo.</h2>
+      <p class="lead" data-reveal>
+        Nanoroutes is early, and says so. What exists today is a defined problem,
+        a system design and the research programme to test it against. If you
+        back deep technology on that basis rather than on traction, there is a
+        conversation to have.
+      </p>
+      <a class="btn btn--ghost" href="mailto:investors@nanoroutes.com?subject=Investment%20enquiry" data-reveal><span>Request the brief</span></a>
+    </div>
+
+    <div class="col-6 invest__art ill" aria-hidden="true">
+      <svg viewBox="0 0 600 400">
+        <g data-parallax="-40">
+          <path data-draw d="M40 330 H180 L230 280 H330 L380 230 H520"/>
+          <path data-draw d="M230 280 V190 L280 140 H520"/>
+          <path data-draw d="M380 230 V310 L430 360 H560"/>
+          <circle data-draw cx="40" cy="330" r="10"/>
+          <circle data-draw cx="230" cy="280" r="7"/>
+          <circle data-draw cx="380" cy="230" r="7"/>
+          <path data-draw d="M520 230 l-26 -16 v32 z"/>
+          <path data-draw d="M520 140 l-26 -16 v32 z"/>
+          <path data-draw d="M560 360 l-26 -16 v32 z"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 09 · TRIAD UNIVERSITY (pinned converge) ══════════════════════ -->
+<section class="sec vision" id="vision">
+  <div class="vision__pin" data-pin>
+    <div class="vision__art ill" aria-hidden="true">
+      <!-- Kept deliberately short (1200×400): this scene is pinned, so the
+           whole thing — drawing plus heading plus copy — has to fit inside
+           one viewport or it gets clipped against the top of the screen. -->
+      <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid meet">
+        <g data-converge>
+          <path data-draw data-conv="a" d="M40 56 C 380 56 460 200 600 200"/>
+          <path data-draw data-conv="b" d="M40 200 H600"/>
+          <path data-draw data-conv="c" d="M40 344 C 380 344 460 200 600 200"/>
+          <path data-draw d="M600 200 H1158"/>
+          <circle data-draw cx="40" cy="56" r="8"/>
+          <circle data-draw cx="40" cy="200" r="8"/>
+          <circle data-draw cx="40" cy="344" r="8"/>
+          <circle data-draw cx="600" cy="200" r="16"/>
+          <path data-draw d="M1160 200 l-26 -16 v32 z"/>
+        </g>
+      </svg>
+      <span class="vision__tag vision__tag--a">Neuroscience</span>
+      <span class="vision__tag vision__tag--b">Artificial Intelligence</span>
+      <span class="vision__tag vision__tag--c">Semiconductors</span>
+    </div>
+
+    <div class="vision__copy">
+      <p class="eyebrow">The Long View</p>
+      <h2 class="h1-alt">The world's first<br>Triad University.</h2>
+      <p class="lead">
+        Three fields that are studied apart and applied together. Nanoroutes intends to build
+        the institution where neuroscience, artificial intelligence and semiconductor
+        engineering are taught as one discipline — because that is how the next instrument
+        will be made.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 10 · CONTACT ══════════════════════ -->
+<section class="sec contact sec--tall" id="contact">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>Contact</p>
+    <h2 class="contact__h" data-reveal>
+      <span class="line"><span>Let's remove</span></span>
+      <span class="line"><span>the guesswork.</span></span>
+    </h2>
+
+    <div class="channels">
+      <a class="channel" href="mailto:hello@nanoroutes.com" data-reveal>
+        <span class="channel__k">General</span>
+        <span class="channel__v">hello@nanoroutes.com</span>
+      </a>
+      <a class="channel" href="mailto:internships@nanoroutes.com" data-reveal>
+        <span class="channel__k">Students</span>
+        <span class="channel__v">internships@nanoroutes.com</span>
+      </a>
+      <a class="channel" href="mailto:partnerships@nanoroutes.com" data-reveal>
+        <span class="channel__k">Partnerships</span>
+        <span class="channel__v">partnerships@nanoroutes.com</span>
+      </a>
+    </div>
+
+    <!-- The route arrives and terminates. Without this the page simply
+         stopped mid-scroll; the closing node is the visual full stop. -->
+    <div class="contact__end ill" aria-hidden="true">
+      <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMid meet">
+        <path data-draw d="M0 60 H430 L480 16 H700 L750 60 H1108"/>
+        <circle data-draw cx="1140" cy="60" r="16"/>
+        <circle data-draw cx="1140" cy="60" r="5"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="foot__mark">Nanoroutes</span>
+    <span class="foot__line">Bengaluru, India</span>
+    <span class="foot__line">© <span id="yr">2026</span> Nanoroutes. All rights reserved.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
