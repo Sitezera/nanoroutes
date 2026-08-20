@@ -17,7 +17,6 @@ Static. No build step, no framework, no bundler, no package.json.
 │   ├── css/style.css          one stylesheet, tokens at the top
 │   ├── js/main.js             one motion layer
 │   └── img/favicon.svg
-├── STORY.md                   the narrative the page is built on
 └── README.md
 ```
 
