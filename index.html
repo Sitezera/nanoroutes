@@ -196,6 +196,50 @@
     </svg>
   </div>
 
+  <!-- Phone only. The layer above is composed for a landscape box and is
+       scaled to COVER, so on a portrait screen most of it is cropped away and
+       what survives clusters in the top-right. That leaves the band above the
+       headline and the band below it empty. Rather than refit the landscape
+       composition — which flattens it into a thin strip — this is a second,
+       sparse layer drawn for a portrait box, routing across exactly those two
+       bands. Same vocabulary: orthogonal runs, 45-degree corners, small
+       nodes, one long arc. Deliberately few strokes; the hero's emptiness is
+       the point and this is meant to give it a floor, not fill it. -->
+  <div class="hero__art hero__art--m ill" data-tilt aria-hidden="true">
+    <svg viewBox="0 0 440 900" preserveAspectRatio="xMidYMid slice">
+
+      <!-- above the headline : two branches in from the left edge -->
+      <g data-tilt-depth="10" opacity=".4">
+        <g data-parallax="-52">
+          <path data-draw d="M-20 122 H84 l34 34 H214"/>
+          <circle data-draw cx="214" cy="156" r="5"/>
+          <path data-draw d="M-20 236 H146 l30 -30 H252"/>
+          <circle data-draw cx="252" cy="206" r="5"/>
+        </g>
+      </g>
+      <g data-tilt-depth="18" opacity=".55">
+        <g data-parallax="-104">
+          <path data-draw d="M62 302 H190"/>
+          <circle data-draw cx="62" cy="302" r="6"/>
+        </g>
+      </g>
+
+      <!-- below the headline : the route carries on under the statement -->
+      <g data-tilt-depth="8" opacity=".32">
+        <g data-parallax="-38">
+          <path data-draw d="M-20 646 H128 l38 38 H300 l34 -34 H460"/>
+          <circle data-draw cx="300" cy="684" r="5"/>
+          <path data-draw d="M-20 754 H206 l32 32 H460"/>
+        </g>
+      </g>
+      <g data-tilt-depth="4" opacity=".24">
+        <g data-parallax="-22">
+          <path data-draw d="M-40 826 C 96 766 206 858 316 806 S 430 770 480 800"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
   <!-- The headline carries the hero alone. No standfirst, no buttons:
        the statement is the whole point, and anything beside it competes. -->
   <div class="hero__body">
@@ -429,16 +473,29 @@
   </div>
 
   <div class="wrap">
+
+    <!-- ── The floor, and the pathway over it. ──
+         Built by JS at real pixel dimensions (initResearchScene), for the
+         same reason the page-long routing is: these strokes are drawn by
+         stroke-dasharray, and a stretched viewBox makes the browser measure
+         the dash in screen space while getTotalLength() answers in viewBox
+         units. At 1:1 there is only one unit system.
+
+         It is a real perspective projection, not a tilted rectangle: lanes
+         running away to a vanishing point, rungs spaced by depth so they
+         compress toward the horizon, and one continuous pathway snaking
+         right-left-right-left out of the bottom of the screen and away into
+         the distance. The four research areas are its four bends. -->
+    <div class="research__scene" aria-hidden="true"><canvas></canvas></div>
+
     <!-- wrapper carries the parallax; the children keep their own reveal, so
          no element is driven by two tweens -->
     <div class="research__head">
       <p class="eyebrow" data-reveal>Research Areas</p>
       <h2 class="h2" data-reveal>Where the line splits.</h2>
       <p class="lead lead--wide" data-reveal>
-        Four problems that only make sense solved together. Each is a field in its
-        own right, and each is usually handed off to the next with something lost
-        in between. The Neuro Information System is the attempt to keep them on
-        one continuous route.
+        The Neuro Information System is the attempt to keep these four on one
+        continuous route.
       </p>
     </div>
 
@@ -456,9 +513,8 @@
           </svg>
         </div>
         <h3>Neuroinformatics</h3>
-        <p>Neural recordings arrive in as many formats as the labs that made them. This
-          is the work of giving them one structure — indexed, aligned, comparable —
-          so that a question can be put to all of them at once instead of one at a time.</p>
+        <p>Recordings arrive in as many formats as the labs that made them. The work is
+          giving them one structure, so a question can reach all of them at once.</p>
         <p class="card__meta">Schemas · Provenance · Interoperability</p>
       </article>
 
@@ -472,9 +528,8 @@
           </svg>
         </div>
         <h3>Neuroimaging</h3>
-        <p>Reading anatomy and activity out of an image is an interpretation, so it is
-          treated as one: segmentation and registration that record how they reached
-          an answer, in a form somebody else can check.</p>
+        <p>Reading anatomy out of an image is an interpretation, so it is treated as one —
+          recorded in a form somebody else can check.</p>
         <p class="card__meta">Segmentation · Registration · Reproducibility</p>
       </article>
 
@@ -489,9 +544,8 @@
           </svg>
         </div>
         <h3>Signal Processing</h3>
-        <p>Every filter is a decision about what to throw away. The aim is to separate
-          signal from noise without quietly discarding whatever has not been
-          understood yet — the part that is usually the most interesting.</p>
+        <p>Every filter is a decision about what to throw away. The aim is to keep what has
+          not been understood yet — usually the interesting part.</p>
         <p class="card__meta">Filtering · Feature extraction · Artefact handling</p>
       </article>
 
@@ -508,9 +562,8 @@
           </svg>
         </div>
         <h3>Brain–Computer Interface</h3>
-        <p>A path from intention to instruction. Held to latency, reliability and honest
-          evaluation rather than to a demonstration that works once, on one person,
-          on a good day.</p>
+        <p>A path from intention to instruction — held to latency and reliability, not to a
+          demonstration that works once, on one person.</p>
         <p class="card__meta">Decoding · Latency · Evaluation</p>
       </article>
     </div>

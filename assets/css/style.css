@@ -336,6 +336,8 @@ body.is-locked{overflow:hidden}
   z-index:0;pointer-events:none;
 }
 .hero__art svg{width:100%;height:100%}
+/* portrait supplement — see the note beside it in the markup */
+.hero__art--m{display:none}
 .hero__body{position:relative;z-index:1;width:100%;max-width:var(--maxw);margin-inline:auto}
 
 .hero__h1{
@@ -366,6 +368,28 @@ body.is-locked{overflow:hidden}
 
 /* ═══════════════ 02 PROBLEM ═══════════════ */
 .problem__art{padding-block:20px}
+
+/* ── Section 2 is HELD, at every width ──────────────────
+   The argument writes itself in — one point at a time, left to right — while
+   the section stands still. That was a phone-only treatment; on a wide screen
+   the same section just faded in and sat there, which is a weaker read of the
+   same idea rather than a different one.
+   Gated on .has-gsap: unscripted, nothing would ever advance the write-in and
+   three of the four points would never appear. */
+.has-gsap .problem.sec--tall{min-height:220svh;display:block}
+/* padding-block:0 for the same reason as the other held sections: the .wrap
+   is what sticks, so any padding on the SECTION sits outside the hold and
+   the scroll range stops matching it — the write-in would start 171px before
+   the section settled and still be running 171px after it let go. */
+.has-gsap .problem{padding-block:0}
+.has-gsap .problem > .wrap{
+  position:sticky;top:0;
+  height:100svh;
+  align-items:center;
+}
+@media (min-width:1041px){
+  .has-gsap .problem > .wrap{padding-block:clamp(60px,10vh,140px)}
+}
 .steps{margin-top:clamp(28px,3.4vw,44px);display:flex;flex-direction:column}
 .steps li{
   display:flex;gap:clamp(16px,1.8vw,26px);align-items:baseline;
@@ -454,6 +478,152 @@ body.is-locked{overflow:hidden}
 .research__bg-mid{opacity:.11}
 .research__bg-near{opacity:.16}
 .research .wrap{position:relative;z-index:1}
+
+/* ── the floor and the pathway ──────────────────────────
+   These replace the flat branching backdrop at every size: the section is
+   about a route, so it gets a ground for the route to run over. The svg is
+   built to the box in real pixels by initResearchScene and deliberately does
+   NOT inherit .ill's non-scaling-stroke — the strokes are drawn by dash
+   offset, and that property is what puts getTotalLength() and
+   stroke-dasharray into different unit systems. */
+.research__bg{display:none}
+.research__scene{
+  /* Full-bleed, and over the whole held box rather than a slice of it. The
+     floor is the ground the section stands on, so it has to reach both edges
+     of the SCREEN — confined to the .wrap it stopped at the gutters and read
+     as a rug. left:calc(50% - 50vw) with width:100vw breaks it out of the
+     centred, max-width column without needing a wrapper. */
+  position:absolute;top:0;bottom:0;
+  left:calc(50% - 50vw);width:100vw;
+  z-index:0;
+  pointer-events:none;overflow:hidden;
+  color:var(--ink);
+  /* the near edge softens rather than being cut, so the road reads as
+     passing beneath the reader instead of stopping at a line */
+  /* Dissolves at BOTH ends. The far end matters most: whatever the per-line
+     fade does, lines converging on a vanishing point crowd into a few pixels
+     there, and a crowd of faint lines is not faint. Fading the top into the
+     page means the floor genuinely goes to white with distance instead of
+     ending in a dark seam. The bottom fade is the near edge softening, so the
+     road reads as passing beneath the reader rather than stopping at a line.
+     No bottom fade any more: it was washing the near end of the road out to
+     white, which together with the old distance-fade is what made the line
+     read as a gradient stroke rather than a drawn line. The canvas bottom is
+     the viewport bottom, so there is no seam to soften. */
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 100%);
+}
+.research__scene canvas{display:block;width:100%;height:100%}
+
+/* ── the section is HELD, at every width ────────────────
+   One research area at a time, standing up off the floor as the pathway
+   reaches its bend, while the heading and standfirst stay put. Four cards
+   laid out at once is a feature strip; shown one at a time against a route
+   that is still being drawn, they read as places you arrive at.
+
+   Gated on .has-gsap because without JS nothing would ever advance the
+   sequence and three of the four areas would be unreachable. Unscripted, the
+   section stays the plain grid it has always been. */
+/* display:block, not the inherited flex column. .sec--tall centres its wrap
+   vertically, which for a 420svh section parks the .wrap 1400px down — and a
+   sticky element cannot start holding until its own top reaches the viewport
+   top, so the whole first third of the section scrolled past with nothing
+   held. A held section's box must begin at the section's top. */
+/* 720svh. The single biggest control on how fast the road travels is how
+   much scroll the journey is spread over — damping and easing only change
+   its character, not its rate. Four areas over seven viewports is roughly a
+   third slower than before at the same feel. */
+.has-gsap .research.sec--tall{min-height:720svh;display:block}
+.has-gsap .research{padding-block:0;overflow:visible}
+/* overflow:visible is load-bearing. The base rule sets overflow:hidden, which
+   makes the section its own scroll container — and position:sticky sticks to
+   its nearest SCROLLING ancestor, so the .wrap stuck to a box that never
+   scrolls and rode up the page with everything else. The clipping the floor
+   needs is done by the .wrap, which is the element that actually holds. */
+.has-gsap .research > .wrap{
+  position:sticky;top:0;
+  height:100svh;
+  /* flex-start, not centre. The floor and the areas are both absolute now, so
+     the heading is the only thing left in flow — centred, it drifted to the
+     middle of the screen and pushed the horizon down with it. */
+  display:flex;flex-direction:column;justify-content:flex-start;
+  align-items:stretch;
+  padding-block:clamp(48px,7vh,86px) clamp(16px,2.6vh,34px);
+  /* NOT overflow:hidden. That clips to the wrap's box, which is centred and
+     capped at --maxw, so it cropped the full-bleed floor back to the column
+     it was supposed to escape. Each layer clips itself instead. */
+  overflow:visible;
+}
+/* The heading sits ON the floor, and each area is placed against its own
+   bend by initResearch — there is no text band any more. An area belongs to a
+   point on the road, so it is positioned from that point rather than parked
+   in a strip at the bottom and merely timed to it. */
+.has-gsap .research__head{position:relative;z-index:3;flex:0 0 auto}
+
+.has-gsap .research .cards{
+  /* same coordinate box as the scene, so a mark's position in the drawing is
+     usable directly as a card position without converting between boxes */
+  position:absolute;top:0;bottom:0;
+  left:calc(50% - 50vw);width:100vw;
+  z-index:2;margin:0;
+  display:block;                 /* not a grid — the areas are placed */
+  pointer-events:none;
+  row-gap:0;
+}
+.has-gsap .research .card{
+  /* left/top are written by initResearch from the bend this area belongs to;
+     the transform on top of them is the standing-up motion.
+     No `bottom` — with a JS-set `top` as well, an absolutely positioned box
+     is stretched to span BOTH edges, which is what inflated these cards to
+     600-odd pixels and buried the road under them. */
+  position:absolute;margin:0;pointer-events:auto;
+  /* Wider on a phone than it needs to be for side placement, because there
+     it is bottom-placed and across the column — see initResearch. */
+  max-width:min(420px,88vw);
+  /* The road runs up the middle of the view and the text sits on top of it.
+     Rather than a card — the section has no boxes anywhere — the text carries
+     a white field around it that feathers out, so the road simply fades
+     behind the words and reappears past them. No edge, no border, nothing to
+     read as a panel; the road just makes room. */
+  background:var(--paper);
+  box-shadow:0 0 0 10px var(--paper), 0 0 30px 26px var(--paper);
+  will-change:transform,opacity;
+  /* raised OFF the floor: the shadow is what sells the lift, and at 7% of
+     black on white it is a hint rather than a second colour */
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.07));
+}
+/* Each card sits on the side its bend is on — the pathway swings right,
+   left, right, left, so the areas alternate with it instead of all landing
+   in the middle of a wide screen. */
+@media (min-width:1041px){
+  /* Side by side the card is half the width, so it is SHORTER in lines but
+     not short enough to fit the phone's band — at 900px tall the glyph alone
+     pushed the spec line past the bottom of the held box and it was clipped.
+     A smaller glyph and a taller band buy back the room. */
+  .has-gsap .research .card{max-width:min(430px,34vw)}
+  .has-gsap .research .card:nth-child(1),
+  .has-gsap .research .card:nth-child(2),
+  .has-gsap .research .card:nth-child(3),
+  .has-gsap .research .card:nth-child(4){grid-column:auto;margin-top:0}
+  /* Glyph BESIDE the text, as on a phone — not stacked above it. Stacked,
+     the tallest card came to 308px against a 270px text band and spilled back
+     up into the road, which is the one thing this three-band layout exists to
+     prevent. Beside the text the same card is about 185px and the road keeps
+     its depth. */
+  .has-gsap .research .card{
+    display:grid;
+    grid-template-columns:88px minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    column-gap:22px;align-items:start;
+  }
+  .has-gsap .research .card__ill{
+    grid-column:1;grid-row:1 / span 3;margin-bottom:0;
+  }
+  .has-gsap .research .card__ill svg{max-width:88px}
+  .has-gsap .research .card h3{grid-column:2;grid-row:1}
+  .has-gsap .research .card p{grid-column:2;grid-row:2;margin-top:8px;max-width:none}
+  .has-gsap .research .card .card__meta{grid-column:2;grid-row:3;margin-top:14px}
+}
 @media (max-width:720px){
   /* kept on phones, but lighter and pulled wider so the branching still
      reads behind a single column */
@@ -662,6 +832,23 @@ body.is-locked{overflow:hidden}
   .grid{gap:clamp(30px,5vw,50px)}
   .col-5,.col-6,.col-7{grid-column:span 12}
 
+  /* ── the held sections own their own padding ──────────────
+     These three are held by a sticky CHILD, and that child already carries
+     padding-block. The section's own padding sits OUTSIDE the child, so the
+     sticky hold began --sec-y after the section top and released --sec-y
+     before its bottom — while the ScrollTrigger ranges ('top top' →
+     'bottom bottom') are measured on the section box.
+
+     That mismatch is why the inner animations were already part-played by
+     the time the section settled, and kept running after it let go. Zeroing
+     the outer padding makes the trigger range and the hold window the same
+     span, so progress 0 is exactly "centred and holding" and progress 1 is
+     exactly "about to release". Nothing is lost visually: the sticky child
+     is a full viewport tall and pads itself. */
+  .problem,
+  .nis,
+  .how{padding-block:0}
+
   /* Section 2 is HELD like section 3: .problem gives the scroll room, the
      .wrap sticks for a viewport of it, and the three points write themselves
      in across that travel (see initProblem). The drawing moves behind the
@@ -671,7 +858,7 @@ body.is-locked{overflow:hidden}
   /* .problem.sec--tall, not .problem — `.sec--tall{min-height:0}` appears
      later in this same block at equal specificity and would otherwise win,
      leaving the section with no scroll room for the sticky to travel. */
-  .problem.sec--tall{min-height:200svh}
+  .problem.sec--tall{min-height:200svh;display:block}
   .problem > .wrap{
     position:sticky;top:0;
     height:100svh;
@@ -720,7 +907,12 @@ body.is-locked{overflow:hidden}
      left and the next arrives from the right. The steps are stacked in one
      absolutely-positioned box so they occupy the same place rather than
      queueing up the page. */
-  .how{min-height:430svh}
+  /* 430svh before. The carousel now spends its first ~16% of travel simply
+     holding, so the section reaches the middle before step 01 moves (see the
+     lead-in in initHow); at 430svh that hold alone ran to about 450px of
+     scroll with nothing happening. 380svh keeps the settle to roughly a third
+     of a screen and the step-to-step slides at a comfortable pace. */
+  .how{min-height:380svh}
   .how__grid{
     position:sticky;top:0;
     height:100svh;
@@ -756,9 +948,25 @@ body.is-locked{overflow:hidden}
     will-change:transform;
   }
 
-  .cards{grid-template-columns:1fr;row-gap:clamp(52px,9vw,86px)}
-  .card:nth-child(1),.card:nth-child(2),
-  .card:nth-child(3),.card:nth-child(4){grid-column:1 / -1;margin-top:0}
+  /* ══ Section 5 · "Where the line splits." ══════════════════
+     Four stacked cards was the one place the phone layout gave up and
+     became a list. This makes the section do what its heading says.
+
+     The floor gives the section a distance to come out of; the route runs
+     over it and splits once for each area; the areas themselves stand up
+     off the floor one at a time as their branch reaches the front. It is
+     the same held-section grammar as sections 2, 3 and 4 — the section
+     stops, something happens inside it, the section moves on — but the
+     movement is in DEPTH rather than across, so it does not read as the
+     four-stages carousel a screen earlier. */
+  /* The standfirst stays on a phone now. It was hidden when it ran to three
+     sentences and there was genuinely no room; at one line it is the sentence
+     that tells you what the section is, and the floor simply starts below it
+     — the horizon is derived from the heading's foot, so it makes way. */
+  .research__head .lead--wide{font-size:var(--t-body);margin-top:14px}
+  /* left/right are owned by initResearch now — it places each area against
+     its own bend. Pinning both edges here made every card full-width and the
+     side placement meaningless. */
 
   .vision__pin{min-height:0;padding-block:var(--sec-y)}
   .vision__copy{grid-template-columns:1fr;gap:22px}
@@ -775,7 +983,14 @@ body.is-locked{overflow:hidden}
   /* hero: art dropped back so the headline stays legible over it */
   .hero{padding-block:clamp(90px,16vh,130px) clamp(70px,12vh,100px)}
   .hero__art{opacity:.5;inset:-4% -14%}
-  .hero__h1 .line:last-child{padding-left:0}
+  /* inset:0, so its coordinates mean what they say — this layer is composed
+     for the phone box and has nothing to gain from bleeding past the edges */
+  .hero__art.hero__art--m{display:block;inset:0;opacity:.5}
+  /* Two sentences, not four lines. On a wide screen each sentence holds its
+     own line and the indent on the second is what separates them; wrapped on
+     a phone that indent is dropped, so all four lines ran together at .86
+     leading and "Guesswork." and "Hello" read as one block. */
+  .hero__h1 .line:last-child{padding-left:0;margin-top:.3em}
   .hero__scroll{display:none}
 
   .eyebrow{flex-wrap:wrap;gap:.6em}
